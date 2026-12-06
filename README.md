@@ -1,111 +1,68 @@
 
 # Autonomous AI Agent from Scratch
 
-## Project Overview
-
-A Java-based autonomous AI agent built from scratch
-to explore agent architecture, LLM integration,
-tool execution, decision-making, working memory,
-autonomous execution loops, guardrails and evaluation.
-
-The project implements the core agent runtime
-without relying on existing agent frameworks.
+A native Java implementation of an autonomous AI agent
+using Ollama, Java HttpClient, structured decisions,
+dynamic tool execution, working memory and guardrails.
 
 ## Project Information
 
-| Attribute | Value |
+| Property | Value |
 |---|---|
 | Project ID | P046 |
-| Version | V1.0 |
+| Current milestone | V1.1 |
+| Application version | 1.0.0 |
 | Language | Java 21 |
-| Build Tool | Maven |
+| Build tool | Maven |
 | IDE | IntelliJ IDEA |
-| Duration | 10 Hours |
-| Complexity | L5 |
+| LLM runtime | Ollama |
+| Model | llama3.2:3b |
+| JSON processing | Jackson |
+| Testing | JUnit 5 |
 
-## Technology Stack
-
-- Java 21
-- Maven
-- IntelliJ IDEA
-- JUnit 5
-- Ollama (planned)
-- llama3.2:3b (planned)
-- Java HttpClient (planned)
-- Jackson (planned)
-- Spring Boot (planned)
-- Git
-
-## Target Architecture
+## Architecture
 
 ```mermaid
 flowchart TD
-    A["Step 1: User Goal"] --> B["Step 2: Agent Runtime"]
-    B --> C["Step 3: Build Context"]
-    C --> D["Step 4: Invoke LLM"]
-    D --> E["Step 5: Parse Decision"]
-    E --> F{"Step 6: Evaluate Decision"}
-    F -->|Tool Action| G["Step 7A: Tool Registry"]
-    G --> H["Step 8A: Execute Tool"]
-    H --> I["Step 9A: Capture Observation"]
-    I --> J["Step 10A: Update Agent State"]
-    J --> K{"Step 11A: Check Iteration Limit"}
-    K -->|Continue| C
-    K -->|Limit Reached| L["Step 12A: Return Incomplete Result"]
-    F -->|Final Answer| M["Step 7B: Return Final Response"]
-    M --> N["Step 8B: Terminate Agent"]
+    A["Step 1: Application"]
+    B["Step 2: LLMClient Interface"]
+    C["Step 3: OllamaClient"]
+    D["Step 4: Jackson Serialization"]
+    E["Step 5: Java HttpClient"]
+    F["Step 6: Ollama API"]
+    G["Step 7: Llama 3.2 Model"]
+    H["Step 8: Deserialize Response"]
+    I["Step 9: Return Generated Text"]
 
-    classDef technology fill:#fff3e0,stroke:#f57c00,color:#9a3412
-    class B,C,D,E,G,H,J technology
+    A --> B --> C --> D --> E --> F --> G
+    G --> F --> H --> I --> A
+
+    classDef tech fill:#fff3e0,stroke:#f57c00,color:#9a3412
+    class B,C,D,E,F,G,H tech
 ```
 
-## V1.0 Architecture
+## V1.0 — Project Foundation
 
-```mermaid
-flowchart TD
-    A["Step 1: Developer"]
-    B["Step 2: IntelliJ IDEA"]
-    C["Step 3: Maven Build"]
-    D["Step 4: Java 21 Runtime"]
-    E["Step 5: Application.java"]
-    F["Step 6: Console Output"]
+- Java 21 and Maven configuration
+- IntelliJ IDEA project setup
+- Application entry point
+- JUnit 5 integration
+- Application smoke tests
 
-    A --> B --> C --> D --> E --> F
+Status: Completed and verified.
 
-    classDef technology fill:#fff3e0,stroke:#f57c00,color:#9a3412
-    class B,C,D technology
-```
+## V1.1 — Ollama LLM Client
 
-## Build and Testing Flow
+- Provider-independent LLMClient interface
+- Native Java HttpClient implementation
+- Ollama REST API integration
+- JSON serialization and deserialization
+- Java records for request and response models
+- Connection and request timeouts
+- HTTP status validation
+- Local mock HTTP server testing
 
-```mermaid
-flowchart TD
-    A["Step 1: Source Code"]
-    B["Step 2: Maven Compile"]
-    C["Step 3: JUnit 5 Tests"]
-    D{"Step 4: Tests Passed?"}
-    E["Step 5A: Package JAR"]
-    F["Step 5B: Build Failure"]
-    G["Step 6A: Execute Application"]
-    H["Step 6B: Fix Implementation"]
-
-    A --> B --> C --> D
-    D -->|Yes| E --> G
-    D -->|No| F --> H --> A
-
-    classDef technology fill:#fff3e0,stroke:#f57c00,color:#9a3412
-    class B,C,E technology
-```
-
-## V1.0 Scope
-
-- Initialize Java 21 project.
-- Configure Maven.
-- Implement application entry point.
-- Configure JUnit 5.
-- Verify application execution.
-- Verify Maven packaging.
-- Initialize Git repository.
+Status: Implementation provided; verification pending.
 
 ## Project Structure
 
@@ -116,28 +73,42 @@ autonomous-ai-agent/
 ├── .gitignore
 └── src/
     ├── main/
-    │   └── java/com/ai/agent/
-    │       └── Application.java
+    │   ├── java/com/ai/agent/
+    │   │   ├── Application.java
+    │   │   └── llm/
+    │   │       ├── LLMClient.java
+    │   │       ├── OllamaClient.java
+    │   │       └── model/
+    │   │           ├── OllamaRequest.java
+    │   │           └── OllamaResponse.java
+    │   └── resources/
     └── test/
-        └── java/com/ai/agent/
-            └── ApplicationTest.java
+        ├── java/com/ai/agent/
+        │   ├── ApplicationTest.java
+        │   └── llm/
+        │       └── OllamaClientTest.java
+        └── resources/
 ```
 
 ## Prerequisites
 
 - Java 21
 - Maven
-- IntelliJ IDEA
 - Git
+- Ollama
+- llama3.2:3b
 
-Ollama will be required from V1.1.
-
-## Environment Verification
+## Model Setup
 
 ```bash
-java -version
-mvn -version
-git --version
+ollama pull llama3.2:3b
+ollama list
+```
+
+Start Ollama if it is not already running.
+
+```bash
+ollama serve
 ```
 
 ## Build
@@ -146,82 +117,81 @@ git --version
 mvn clean compile
 ```
 
+## Unit Tests
+
+```bash
+mvn clean test
+```
+
+Expected:
+
+```text
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+Unit tests use a local mock HTTP server and do not
+require Ollama to be running.
+
 ## Run Application
 
 ```bash
-java -cp target/classes com.ai.agent.Application
+mvn clean compile exec:java \
+  -Dexec.mainClass=com.ai.agent.Application \
+  -Dexec.args="--llm"
 ```
 
-## Run Unit Tests
-
-```bash
-mvn test
-```
-
-## Package Application
+## Package
 
 ```bash
 mvn clean package
 ```
 
-## Run Packaged Application
+## Design Patterns
+
+| Pattern | Implementation |
+|---|---|
+| Strategy | LLMClient interface |
+| Adapter | OllamaClient |
+| Dependency Inversion | Application uses LLMClient |
+| Data Transfer Object | Java request and response records |
+
+## Project Roadmap
+
+| Version | Milestone | Status |
+|---|---|---|
+| V1.0 | Java Maven Foundation | Completed |
+| V1.1 | Ollama LLM Client | In Progress |
+| V1.2 | Basic AI Agent | Pending |
+| V1.3 | Structured Agent Decisions | Pending |
+| V1.4 | Tool Interface and Registry | Pending |
+| V1.5 | Banking Tools | Pending |
+| V1.6 | Tool Selection and Execution | Pending |
+| V1.7 | Agent State and Working Memory | Pending |
+| V1.8 | Autonomous Execution Loop | Pending |
+| V1.9 | Termination and Guardrails | Pending |
+| V1.10 | Execution Tracing and Metrics | Pending |
+| V1.11 | Agent Evaluation | Pending |
+| V2.0 | Spring Boot REST API and UI | Pending |
+
+## Current Limitations
+
+- Single LLM provider
+- Synchronous HTTP requests
+- Non-streaming responses
+- No retries or fallback models
+- No conversation memory
+- No tool execution
+- No autonomous execution loop
+- Local learning implementation, not production-ready
+
+## Git Commit
 
 ```bash
-java -cp target/autonomous-ai-agent-1.0.0.jar com.ai.agent.Application
+git add .
+git commit -m "feat: implement Ollama LLM client using Java HttpClient"
 ```
 
-## Expected Application Output
+## Next Milestone
 
-```text
-Autonomous AI Agent
-Version: 1.0.0
-Java Version: 21.0.x
-Architecture: aarch64
-Status: Initialized
-```
-
-## Expected Test Results
-
-```text
-Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
-BUILD SUCCESS
-```
-
-## Implementation Roadmap
-
-| Version | Implementation | Minutes |
-|---|---|---:|
-| V1.0 | Project Foundation | 30 |
-| V1.1 | Ollama LLM Client | 45 |
-| V1.2 | Basic AI Agent | 45 |
-| V1.3 | Structured Agent Decisions | 45 |
-| V1.4 | Tool Interface and Registry | 45 |
-| V1.5 | Banking Tools | 45 |
-| V1.6 | Tool Selection and Execution | 60 |
-| V1.7 | Agent State and Working Memory | 45 |
-| V1.8 | Autonomous Agent Execution Loop | 60 |
-| V1.9 | Termination and Guardrails | 45 |
-| V1.10 | Execution Tracing and Metrics | 30 |
-| V1.11 | Agent Evaluation | 45 |
-| V2.0 | Spring Boot REST API and Integrated UI | 60 |
-| | Total | 600 |
-
-## Project Boundaries
-
-- Single autonomous agent.
-- Local LLM inference.
-- Synthetic banking data.
-- Read-only banking tools.
-- Native Java agent execution loop.
-- No external agent orchestration framework.
-- No production financial transactions.
-
-## Current Status
-
-V1.0 implementation provided.
-
-Local execution and unit test verification pending.
-
-## Next Version
-
-V1.1 — Ollama LLM Client using Java HttpClient.
+V1.2 — Basic AI Agent
