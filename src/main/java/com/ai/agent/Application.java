@@ -3,6 +3,10 @@ package com.ai.agent;
 import com.ai.agent.llm.LLMClient;
 import com.ai.agent.llm.OllamaClient;
 
+import com.ai.agent.agent.Agent;
+import com.ai.agent.agent.BasicAgent;
+import com.ai.agent.prompt.PromptBuilder;
+
 public class Application {
 
     public static String getApplicationName() {
@@ -26,6 +30,10 @@ public class Application {
         if (args.length > 0 && "--llm".equals(args[0])) {
             runLLMDemo();
         }
+
+        if (args.length > 0 && "--agent".equals(args[0])) {
+            runAgentDemo();
+        }
     }
 
     public static void runLLMDemo() throws Exception {
@@ -40,9 +48,46 @@ public class Application {
 
         System.out.println("\nPrompt: " + prompt);
         System.out.println("\nLLM Response: \n" + response);
-
-
-
     }
 
+    public static void runAgentDemo() throws Exception {
+        LLMClient llmClient = new OllamaClient(
+                "http://localhost:11434",
+                "llama3.2:3b"
+        );
+
+        Agent agent = new BasicAgent(
+                "Banking assistant",
+                "Financial transaction analyst",
+                """
+                        Analyze only the information provided.
+                        Identify potentially unusual transactions.
+                        Explain your findings clearly.
+                        Do not invent customer information.
+                        Do not classify a transaction as confirmed fraud.
+                        """,
+                llmClient,
+                new PromptBuilder()
+        );
+
+        String goal = """
+                Analyze the following synthetic transactions
+                for customer C1001.
+                
+                Grocery: INR 2,500
+                Restaurant: INR 1,200
+                Fuel: INR 3,000
+                Electronics: INR 85,000
+                Subscription: INR 499
+                
+                Identify potentially unusual spending
+                and summarize your findings.
+                """;
+
+        String response = agent.execute(goal);
+
+        System.out.println("\nUser Goal:\n" + goal);
+
+        System.out.println("\nAgent Response:\n" + response);
+    }
 }
