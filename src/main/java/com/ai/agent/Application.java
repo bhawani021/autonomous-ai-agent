@@ -1,11 +1,13 @@
 package com.ai.agent;
 
+import com.ai.agent.agent.*;
 import com.ai.agent.llm.LLMClient;
 import com.ai.agent.llm.OllamaClient;
 
-import com.ai.agent.agent.Agent;
-import com.ai.agent.agent.BasicAgent;
 import com.ai.agent.prompt.PromptBuilder;
+
+import com.ai.agent.prompt.StructuredPromptBuilder;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class Application {
 
@@ -33,6 +35,10 @@ public class Application {
 
         if (args.length > 0 && "--agent".equals(args[0])) {
             runAgentDemo();
+        }
+
+        if (args.length > 0 && "--structured-agent".equals(args[0])) {
+            runStructuredAgentDemo();
         }
     }
 
@@ -89,5 +95,42 @@ public class Application {
         System.out.println("\nUser Goal:\n" + goal);
 
         System.out.println("\nAgent Response:\n" + response);
+    }
+
+    public static void runStructuredAgentDemo()
+            throws Exception {
+
+        LLMClient llmClient = new OllamaClient(
+               "http://localhost:11434",
+               "llama3.2:3b",
+               "json"
+        );
+
+        StructuredAgent agent = new StructuredAgent(
+                llmClient,
+                new StructuredPromptBuilder(),
+                new AgentDecisionParser()
+        );
+
+        String goal = """
+                Retrieve the current balance 
+                for customer C1001
+                """;
+
+        AgentDecision decision = agent.execute(goal);
+
+        ObjectMapper objectMapper = new ObjectMapper();
+
+        System.out.println("\nUser Goal: \n" + goal);
+
+        System.out.println("\nAgent Decision: \n");
+
+        System.out.println(
+                objectMapper
+                        .writerWithDefaultPrettyPrinter()
+                        .writeValueAsString(decision)
+        );
+
+
     }
 }

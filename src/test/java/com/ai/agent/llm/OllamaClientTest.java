@@ -14,6 +14,9 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.ai.agent.llm.model.OllamaRequest;
+
+
 class OllamaClientTest {
 
     private HttpServer server;
@@ -122,7 +125,8 @@ class OllamaClientTest {
 
         assertEquals(com.fasterxml.jackson.databind.node.BooleanNode.FALSE,
                 capturedRequest.get().get("stream"));
-    }
+
+        assertNull(capturedRequest.get().get("format"));    }
 
     @Test
     void shouldThrowExceptionForFailedRequest() {
@@ -138,4 +142,49 @@ class OllamaClientTest {
                 () -> client.generate("Explain AI")
         );
     }
+
+    @Test
+    void shouldSendJsonFormatRequest() throws Exception {
+
+        AtomicReference<OllamaRequest> capturedRequest =
+                new AtomicReference<>();
+
+        server.createContext("/api/generate", exchange -> {
+
+            capturedRequest.set(
+                    objectMapper.readValue(
+                            exchange.getRequestBody(),
+                            OllamaRequest.class
+                    )
+            );
+
+            byte[] bytes = """
+                {
+                    "response": "Success",
+                    "done": true
+                }
+                """.getBytes(StandardCharsets.UTF_8);
+
+            exchange.sendResponseHeaders(200, bytes.length);
+
+            try (var output = exchange.getResponseBody()) {
+                output.write(bytes);
+            }
+        });
+
+        LLMClient jsonClient = new OllamaClient(
+                "http://localhost:" + server.getAddress().getPort(),
+                "llama3.2:3b",
+                "json"
+        );
+
+        jsonClient.generate("Return JSON");
+
+        assertEquals(
+                "json",
+                capturedRequest.get().format()
+        );
+    }
+
+
 }

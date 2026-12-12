@@ -16,11 +16,20 @@ public class OllamaClient implements LLMClient {
     private final ObjectMapper objectMapper;
     private final String baseUrl;
     private final String model;
+    private final String format;
 
     public OllamaClient(String baseUrl, String model) {
+        this(baseUrl, model, null);
+    }
+
+    public OllamaClient(
+            String baseUrl,
+            String model,
+            String format) {
 
         this.baseUrl = baseUrl;
         this.model = model;
+        this.format = format;
 
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(10))
@@ -33,7 +42,7 @@ public class OllamaClient implements LLMClient {
     public String generate(String prompt) throws Exception {
 
         OllamaRequest ollamaRequest =
-                new OllamaRequest(model, prompt, false);
+                new OllamaRequest(model, prompt, false, format);
 
         String requestBody =
                 objectMapper.writeValueAsString(ollamaRequest);
